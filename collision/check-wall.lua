@@ -20,6 +20,11 @@ local function checkWall(map, pl)
       pos[1],
       pos[2]
     )
+
+    if not tileId then
+      return true
+    end
+
     local typ = map:getTileType(tileId)
 
     if typ == "tree" then

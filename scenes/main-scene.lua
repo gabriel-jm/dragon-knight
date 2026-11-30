@@ -29,11 +29,23 @@ function mainScene.draw()
   love.graphics.setColor(255, 255, 255)
   love.graphics.clear({ 200/255, 150/255, 150/255 })
 
+  local dw, dh = 240, 160
+  local cx, cy = player.x - dw / 2, player.y - dh / 2
+
+  love.graphics.push()
+  love.graphics.translate(-cx, -cy)
+
   islandMap:draw()
 
   player.draw()
 
+  love.graphics.pop()
+
+  love.graphics.setColor(250, 255, 255)
   love.graphics.print("tile type: "..t, 5, 5)
+
+  love.graphics.print("get dimensions: "..dw.." "..dh, 5, 15)
+  love.graphics.print("cx, cy: "..cx..", "..cy, 5, 25)
 end
 
 return mainScene
