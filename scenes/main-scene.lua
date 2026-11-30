@@ -11,8 +11,37 @@ local heroAnimations = {
 local player = {
   x = 10,
   y = 10,
+  w = 16,
+  h = 16,
   speed = 0.8,
-  ani = heroAnimations.bottom
+  ani = heroAnimations.bottom,
+  interactionDir = "bottom"
+}
+local interactionTarget = {
+  bottom = function (ply)
+    local x = ply.x + ply.w / 2
+    local y = ply.y + ply.h + 1
+
+    return x, y
+  end,
+  top = function (ply)
+    local x = ply.x + ply.w / 2
+    local y = ply.y - 1
+
+    return x, y
+  end,
+  right = function (ply)
+    local x = ply.x + ply.w + 1
+    local y = ply.y + ply.h / 2
+
+    return x, y
+  end,
+  left = function (ply)
+    local x = ply.x - 1
+    local y = ply.y + ply.h / 2
+
+    return x, y
+  end
 }
 local quadNumber = 1
 
@@ -82,25 +111,38 @@ end
 function mainScene.update()
   local dirx, diry = 0, 0
   local ani = player.ani
+  local dir = nil
 
   if love.keyboard.isDown("right") then
     dirx = 1
     ani = heroAnimations.right
+    dir = "right"
   end
 
   if love.keyboard.isDown("left") then
     dirx = -1
     ani = heroAnimations.left
+    dir = "left"
   end
 
   if love.keyboard.isDown("up") then
     diry = -1
     ani = heroAnimations.top
+    dir = "top"
   end
 
   if love.keyboard.isDown("down") then
     diry = 1
     ani = heroAnimations.bottom
+    dir = "bottom"
+  end
+
+  if love.keyboard.isDown("x") then
+    local x, y = interactionTarget[player.interactionDir](player)
+    local tileId = islandMap.layers.bg:getTileAtPixelPosition(
+      x, y
+    )
+    type = islandMap:getTileType(tileId)
   end
 
   quadNumber = math.floor(T/40) % 2 + 1
@@ -112,17 +154,15 @@ function mainScene.update()
   if not checkWall(nextPlayerPos) then
     player.x = player.x + player.speed * dirx
     player.y = player.y + player.speed * diry
-
-    if ani ~= player.ani then
-      player.ani = ani
-    end
   end
 
-  local tileId = islandMap.layers.bg:getTileAtPixelPosition(
-    player.x + 8,
-    player.y + 8
-  )
-  type = islandMap:getTileType(tileId)
+  if dir then
+    player.interactionDir = dir
+  end
+
+  if ani ~= player.ani then
+    player.ani = ani
+  end
 end
 
 function mainScene.draw()
@@ -137,16 +177,9 @@ function mainScene.draw()
   love.graphics.print("tile type: "..type, 5, 5)
 
   love.graphics.setColor(250, 0, 0)
-  love.graphics.rectangle("fill", player.x, player.y, 2, 2)
 
-  love.graphics.setColor(250, 250, 0)
-  love.graphics.rectangle("fill", player.x + 14, player.y, 2, 2)
-
-  love.graphics.setColor(0, 0, 250)
-  love.graphics.rectangle("fill", player.x, player.y + 14, 2, 2)
-
-  love.graphics.setColor(250, 0, 250)
-  love.graphics.rectangle("fill", player.x + 14, player.y + 14, 2, 2)
+  local intTargetX, intTargetY = interactionTarget[player.interactionDir](player)
+  love.graphics.circle('fill', intTargetX, intTargetY, 1)
 end
 
 return mainScene
