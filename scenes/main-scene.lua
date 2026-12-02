@@ -2,12 +2,24 @@ local cartographer = require "lib.cartographer"
 local player = require "player.player"
 
 local mainScene = {}
-
 local islandMap
-
 local t = "none"
 
+local chest = {
+  x = 30,
+  y = 30,
+  open = false
+}
+local chestSprite ---@type love.Image
+local chestQuads = {} ---@type love.Quad[]
+
 function mainScene.load()
+  chestSprite = love.graphics.newImage("assets/chest.png")
+  chestQuads = {
+    love.graphics.newQuad(0, 0, 16, 16, chestSprite),
+    love.graphics.newQuad(16, 0, 16, 16, chestSprite)
+  }
+
   player.load()
 
   islandMap = cartographer.load("assets/maps/island/island.lua")
@@ -36,6 +48,9 @@ function mainScene.draw()
   love.graphics.translate(-cx, -cy)
 
   islandMap:draw()
+
+  local chestQuadNumber = chest.open and 2 or 1
+  love.graphics.draw(chestSprite, chestQuads[1], chest.x, chest.y)
 
   player.draw()
 
